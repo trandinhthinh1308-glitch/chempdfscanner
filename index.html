@@ -60,7 +60,7 @@ h3{margin:28px 0 8px}
 <section id="mark" hidden><div class="row"><select id="tool" style="font:inherit;padding:10px"><option value="pen">Ký tên / vẽ</option><option value="text">Ghi chú</option><option value="erase">Tẩy (bút đen)</option><option value="logo">Đóng dấu logo</option></select><input id="note" placeholder="Nội dung ghi chú" style="font:inherit;padding:10px;flex:1"></div><label>Cỡ <input type="range" id="msize" min="1" max="10" value="4" style="width:100%"></label><canvas id="m"></canvas><div class="row"><button id="undo">Hoàn tác</button><button id="mcancel">Hủy</button><button class="p" id="mok">Xong</button></div></section>
 <section id="cam" hidden><video id="v" playsinline muted autoplay style="width:100%;max-height:65vh;background:#000"></video><p id="count" role="status"></p><div class="row"><button class="p" id="shot" style="flex:1;padding:16px">Chụp</button><button id="camdone">Xong</button></div></section>
 <section id="prev" hidden><p id="info"></p><div id="sheets"></div><div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0"><button class="p" id="send" style="flex:1">Lưu / chia sẻ PDF</button><button id="back">Quay lại</button></div></section>
-</main>
+<footer style="text-align:center;margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-weight:600;color:var(--acc)">Trần Đình Thịnh</footer></main>
 <script src="tesseract.min.js"></script>
 <script src="jspdf.js"></script>
 <script>
@@ -94,7 +94,7 @@ function detect(){
  const L=R.map((_,p)=>{let s=0,n=0;near(R,p,(a,b)=>(s+=b,n++,a));return s/n|0});L.forEach(v=>H[v]++);
  let sum=L.reduce((a,b)=>a+b,0),n=0,s=0,best=0,T=128;
  for(let v=0;v<256;v++){n+=H[v];s+=v*H[v];if(!n||n==L.length)continue;const q=n*(L.length-n)*(s/n-(sum-s)/(L.length-n))**2;if(q>best){best=q;T=v}}
- let M=L.map(v=>v>T?1:0);for(const f of[Math.min,Math.min,Math.max,Math.max])M=M.map((_,p)=>near(M,p,f));
+ let M=L.map(v=>v>T?1:0);for(const f of[Math.max,Math.max,Math.min,Math.min,Math.min,Math.min,Math.max,Math.max])M=M.map((_,p)=>near(M,p,f));
  const seen=new Uint8Array(w*h);let big=[];
  for(let i=0;i<w*h;i++){if(seen[i]||!M[i])continue;const st=[i],comp=[];seen[i]=1;
   while(st.length){const p=st.pop();comp.push(p);for(const q of[p-1,p+1,p-w,p+w])if(q>=0&&q<w*h&&Math.abs(q%w-p%w)<2&&!seen[q]&&M[q]){seen[q]=1;st.push(q)}}
@@ -103,7 +103,10 @@ function detect(){
  const P=big.map(p=>[p%w/k,(p/w|0)/k]),m=f=>P.reduce((a,b)=>f(b)<f(a)?b:a);
  const Q=[m(p=>p[0]+p[1]),m(p=>p[1]-p[0]),m(p=>-p[0]-p[1]),m(p=>p[0]-p[1])];
  const area=Math.abs(Q.reduce((s,p,i)=>{const n=Q[(i+1)%4];return s+p[0]*n[1]-n[0]*p[1]},0))/2*k*k,fit=big.length/area;
- return fit>.65&&fit<1.25?Q:null
+ const snap=(v,max)=>v<max*.07?0:v>max*.93?max:v;
+ const S=Q.map(p=>[snap(p[0],src.width),snap(p[1],src.height)]);
+ for(const[i,j,c,max]of[[0,3,0,src.width],[1,2,0,src.width],[0,1,1,src.height],[3,2,1,src.height]])for(const[a,b]of[[i,j],[j,i]])if((S[a][c]==0||S[a][c]==max)&&Math.abs(S[b][c]-S[a][c])<max*.1)S[b][c]=S[a][c];
+ return fit>.65&&fit<1.25?S:null
 }
 function draw(){
  c.width=src.width;c.height=src.height;c.style.maxHeight='60vh';x.drawImage(src,0,0);
@@ -126,9 +129,23 @@ function warp(){
   const X=Math.max(0,Math.min(src.width-1,((b[0]-a[0]+g*b[0])*u+(e[0]-a[0]+h*e[0])*v+a[0])/z|0));
   const Y=Math.max(0,Math.min(src.height-1,((b[1]-a[1]+g*b[1])*u+(e[1]-a[1]+h*e[1])*v+a[1])/z|0));
   const s=(Y*src.width+X)*4,t=(j*W+i)*4;D[t]=S[s];D[t+1]=S[s+1];D[t+2]=S[s+2];D[t+3]=255}
- const ink=[];if($('#clean').checked)for(let t=0;t<D.length;t+=4){const r=D[t],g=D[t+1],b=D[t+2];if(Math.max(r,g,b)-Math.min(r,g,b)>40&&(b-r>25||r-g>45&&r-b>30))ink.push(t/4)}
+ const clean=$('#clean').checked,ink=[];
+ if(clean){const sum=[0,0,0];let n=0;for(let t=0;t<D.length;t+=64){if(D[t]+D[t+1]+D[t+2]>360){for(let c=0;c<3;c++)sum[c]+=D[t+c];n++}}
+  const top=Math.max(...sum),wb=sum.map(v=>v?top/v:1);
+  for(let t=0;t<D.length;t+=4){const r=D[t]*wb[0],g=D[t+1]*wb[1],b=D[t+2]*wb[2];if(Math.max(r,g,b)-Math.min(r,g,b)>24&&(b-r>14||r-g>25&&r-b>16))ink.push(t/4)}
+  const seen=new Uint8Array(W*H);for(const p of ink)seen[p]=1;let edge=ink.slice();
+  for(let step=0;step<12&&edge.length;step++){const next=[];for(const p of edge)for(const q of[p-1,p+1,p-W,p+W]){if(q<0||q>=W*H||seen[q])continue;const t=q*4,r=D[t]*wb[0],g=D[t+1]*wb[1],b=D[t+2]*wb[2],hi=Math.max(r,g,b);
+    if((b-r>7||r-g>18)&&hi-Math.min(r,g,b)>Math.max(8,hi*.12)){seen[q]=1;next.push(q);ink.push(q)}}edge=next}}
  if(filter!='raw')enhance(D,W,H);
- for(const p of ink)for(let y=-2;y<3;y++)for(let x=-2;x<3;x++){const X=p%W+x,t=((p/W|0)+y)*W*4+X*4;if(X>=0&&X<W&&t>=0&&t<D.length&&((!x&&!y)||D[t]+D[t+1]+D[t+2]>270))D[t]=D[t+1]=D[t+2]=255}
+ const R=Math.max(2,Math.round(Math.max(W,H)/500));
+ for(const p of ink)for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const X=p%W+x,t=((p/W|0)+y)*W*4+X*4;if(X>=0&&X<W&&t>=0&&t<D.length&&((!x&&!y)||D[t]+D[t+1]+D[t+2]>330))D[t]=D[t+1]=D[t+2]=255}
+ if(clean)for(let t=0;t<D.length;t+=4)if(D[t]*3+D[t+1]*6+D[t+2]>1750)D[t]=D[t+1]=D[t+2]=255;
+ if(ink.length){const Z=R+4,zone=new Uint8Array(W*H),seen=new Uint8Array(W*H);
+  for(const p of ink){const px=p%W,py=p/W|0;for(let y=Math.max(0,py-Z);y<=Math.min(H-1,py+Z);y++)zone.fill(1,y*W+Math.max(0,px-Z),y*W+Math.min(W,px+Z+1))}
+  const on=p=>D[p*4]<250||D[p*4+1]<250||D[p*4+2]<250;
+  for(let i=0;i<W*H;i++){if(seen[i]||!on(i))continue;const comp=[i];seen[i]=1;let inside=0;
+   for(let k=0;k<comp.length;k++){const p=comp[k];inside+=zone[p];for(const q of[p-1,p+1,p-W,p+W,p-W-1,p-W+1,p+W-1,p+W+1])if(q>=0&&q<W*H&&Math.abs(q%W-p%W)<2&&!seen[q]&&on(q)){seen[q]=1;comp.push(q)}}
+   if(inside>comp.length*.6)for(const p of comp)D[p*4]=D[p*4+1]=D[p*4+2]=255}}
  og.putImageData(I,0,0);return o
 }
 function enhance(D,W,H){
