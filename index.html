@@ -48,7 +48,7 @@ h3{margin:28px 0 8px}
 <div class="intro"><div class="sheet" aria-hidden="true"><div></div></div><h2>Biến ảnh giấy tờ thành PDF</h2>
 <p style="text-align:center">Đặt giấy trên nền tối, chụp thẳng và đủ sáng. Ảnh được xử lý ngay trên máy bạn.</p></div>
 <div class="actions"><button id="multi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18"/></svg><span>Quét nhiều trang</span></button><label class="b"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg><span>Chụp ảnh</span><input type="file" accept="image/*" capture="environment"></label><label class="b"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h.01"/></svg><span>Thư viện</span><input type="file" accept="image/*" multiple></label></div>
-<label style="display:block;margin:8px 0"><input type="checkbox" id="auto" checked> Tự động cắt và thêm trang</label><label style="display:block;margin:8px 0"><input type="checkbox" id="upright" checked> Tự xoay trang đứng</label><p id="msg" role="status"></p><div id="pages"></div>
+<label style="display:block;margin:8px 0"><input type="checkbox" id="auto" checked> Tự động cắt và thêm trang</label><label style="display:block;margin:8px 0"><input type="checkbox" id="upright" checked> Tự xoay trang đứng</label><label style="display:block;margin:8px 0"><input type="checkbox" id="clean"> Làm sạch đề đã làm (xóa mực xanh, đỏ)</label><p id="msg" role="status"></p><div id="pages"></div>
 <div class="row" id="exp" hidden><input id="name" placeholder="Tên tệp PDF (bấm để đặt hoặc sửa)" aria-label="Tên tệp PDF" style="font:inherit;width:100%;padding:10px"><select id="size" aria-label="Dung lượng tệp" style="font:inherit;width:100%;padding:10px"><option value="s">Nhỏ (dễ gửi)</option><option value="m" selected>Vừa</option><option value="l">Nét (dung lượng lớn)</option></select><button class="p" id="save">Lưu / chia sẻ PDF</button><button id="jpg" style="width:100%">Lưu / chia sẻ ảnh JPG</button><button id="clear">Xóa tất cả</button><button id="ocr" style="width:100%">Đọc chữ (OCR)</button><textarea id="text" rows="8" hidden aria-label="Chữ đọc được" style="font:inherit;width:100%"></textarea><button id="copy" hidden>Sao chép chữ</button><button id="cccd" style="width:100%">Ghép 2 trang cuối thành CCCD trên A4</button><button id="keepdoc">Lưu vào kho</button></div>
 <h3>Kho tài liệu</h3><input id="q" type="search" placeholder="Tìm theo tên" aria-label="Tìm tài liệu" style="font:inherit;width:100%;padding:10px"><div id="lib"></div>
 </section>
@@ -57,7 +57,7 @@ h3{margin:28px 0 8px}
 <label>Độ sáng <input type="range" id="bright" min="-60" max="60" value="0" style="width:100%"></label><div class="row" id="filters"><button data-f="color" aria-pressed="true">Làm rõ</button><button data-f="bw">Đen trắng</button><button data-f="raw">Ảnh gốc</button></div>
 <div class="row"><button id="rot">Xoay 90°</button><button id="full">Lấy cả ảnh</button><button id="cancel">Bỏ ảnh này</button><button class="p" id="ok">Thêm trang</button></div>
 </section>
-<section id="mark" hidden><div class="row"><select id="tool" style="font:inherit;padding:10px"><option value="pen">Ký tên / vẽ</option><option value="text">Ghi chú</option><option value="logo">Đóng dấu logo</option></select><input id="note" placeholder="Nội dung ghi chú" style="font:inherit;padding:10px;flex:1"></div><label>Cỡ <input type="range" id="msize" min="1" max="10" value="4" style="width:100%"></label><canvas id="m"></canvas><div class="row"><button id="undo">Hoàn tác</button><button id="mcancel">Hủy</button><button class="p" id="mok">Xong</button></div></section>
+<section id="mark" hidden><div class="row"><select id="tool" style="font:inherit;padding:10px"><option value="pen">Ký tên / vẽ</option><option value="text">Ghi chú</option><option value="erase">Tẩy (bút đen)</option><option value="logo">Đóng dấu logo</option></select><input id="note" placeholder="Nội dung ghi chú" style="font:inherit;padding:10px;flex:1"></div><label>Cỡ <input type="range" id="msize" min="1" max="10" value="4" style="width:100%"></label><canvas id="m"></canvas><div class="row"><button id="undo">Hoàn tác</button><button id="mcancel">Hủy</button><button class="p" id="mok">Xong</button></div></section>
 <section id="cam" hidden><video id="v" playsinline muted autoplay style="width:100%;max-height:65vh;background:#000"></video><p id="count" role="status"></p><div class="row"><button class="p" id="shot" style="flex:1;padding:16px">Chụp</button><button id="camdone">Xong</button></div></section>
 <section id="prev" hidden><p id="info"></p><div id="sheets"></div><div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0"><button class="p" id="send" style="flex:1">Lưu / chia sẻ PDF</button><button id="back">Quay lại</button></div></section>
 </main>
@@ -126,7 +126,9 @@ function warp(){
   const X=Math.max(0,Math.min(src.width-1,((b[0]-a[0]+g*b[0])*u+(e[0]-a[0]+h*e[0])*v+a[0])/z|0));
   const Y=Math.max(0,Math.min(src.height-1,((b[1]-a[1]+g*b[1])*u+(e[1]-a[1]+h*e[1])*v+a[1])/z|0));
   const s=(Y*src.width+X)*4,t=(j*W+i)*4;D[t]=S[s];D[t+1]=S[s+1];D[t+2]=S[s+2];D[t+3]=255}
+ const ink=[];if($('#clean').checked)for(let t=0;t<D.length;t+=4){const r=D[t],g=D[t+1],b=D[t+2];if(Math.max(r,g,b)-Math.min(r,g,b)>40&&(b-r>25||r-g>45&&r-b>30))ink.push(t/4)}
  if(filter!='raw')enhance(D,W,H);
+ for(const p of ink)for(let y=-2;y<3;y++)for(let x=-2;x<3;x++){const X=p%W+x,t=((p/W|0)+y)*W*4+X*4;if(X>=0&&X<W&&t>=0&&t<D.length&&((!x&&!y)||D[t]+D[t+1]+D[t+2]>270))D[t]=D[t+1]=D[t+2]=255}
  og.putImageData(I,0,0);return o
 }
 function enhance(D,W,H){
@@ -214,7 +216,7 @@ async function load(u){const i=new Image();i.src=u;await i.decode();return i}
 async function openMark(i){const im=await load(pages[i].url);mi=pages[i];hist=[];m.width=im.width;m.height=im.height;mg.drawImage(im,0,0);m.style.maxHeight='60vh';$('#home').hidden=true;$('#mark').hidden=false}
 const at=e=>{const r=m.getBoundingClientRect();return[(e.clientX-r.left)*m.width/r.width,(e.clientY-r.top)*m.height/r.height]};
 m.onpointerdown=async e=>{const [x,y]=at(e),n=+$('#msize').value,t=$('#tool').value;snap();
- if(t=='pen'){down=true;m.setPointerCapture(e.pointerId);mg.strokeStyle='#12348f';mg.lineWidth=m.width*n/1200;mg.lineCap=mg.lineJoin='round';mg.beginPath();mg.moveTo(x,y)}
+ if(t=='pen'||t=='erase'){down=true;m.setPointerCapture(e.pointerId);mg.strokeStyle=t=='erase'?'#fff':'#12348f';mg.lineWidth=m.width*n/(t=='erase'?200:1200);mg.lineCap=mg.lineJoin='round';mg.beginPath();mg.moveTo(x,y)}
  else if(t=='text'){mg.fillStyle='#c4161c';mg.font=m.width*n/120+'px sans-serif';mg.fillText($('#note').value,x,y)}
  else{const im=await load('logo.png'),s=m.width*n/25;mg.globalAlpha=.85;mg.drawImage(im,x-s/2,y-s/2,s,s);mg.globalAlpha=1}};
 m.onpointermove=e=>{if(down){mg.lineTo(...at(e));mg.stroke()}};
