@@ -48,7 +48,7 @@ h3{margin:28px 0 8px}
 <div class="intro"><div class="sheet" aria-hidden="true"><div></div></div><h2>Biến ảnh giấy tờ thành PDF</h2>
 <p style="text-align:center">Đặt giấy trên nền tối, chụp thẳng và đủ sáng. Ảnh được xử lý ngay trên máy bạn.</p></div>
 <div class="actions"><button id="multi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18"/></svg><span>Quét nhiều trang</span></button><label class="b"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg><span>Chụp ảnh</span><input type="file" accept="image/*" capture="environment"></label><label class="b"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h.01"/></svg><span>Thư viện</span><input type="file" accept="image/*" multiple></label></div>
-<label style="display:block;margin:8px 0"><input type="checkbox" id="auto" checked> Tự động cắt và thêm trang</label><p id="msg" role="status"></p><div id="pages"></div>
+<label style="display:block;margin:8px 0"><input type="checkbox" id="auto" checked> Tự động cắt và thêm trang</label><label style="display:block;margin:8px 0"><input type="checkbox" id="upright" checked> Tự xoay trang đứng</label><p id="msg" role="status"></p><div id="pages"></div>
 <div class="row" id="exp" hidden><input id="name" placeholder="Tên tệp PDF (bấm để đặt hoặc sửa)" aria-label="Tên tệp PDF" style="font:inherit;width:100%;padding:10px"><select id="size" aria-label="Dung lượng tệp" style="font:inherit;width:100%;padding:10px"><option value="s">Nhỏ (dễ gửi)</option><option value="m" selected>Vừa</option><option value="l">Nét (dung lượng lớn)</option></select><button class="p" id="save">Lưu / chia sẻ PDF</button><button id="jpg" style="width:100%">Lưu / chia sẻ ảnh JPG</button><button id="clear">Xóa tất cả</button><button id="ocr" style="width:100%">Đọc chữ (OCR)</button><textarea id="text" rows="8" hidden aria-label="Chữ đọc được" style="font:inherit;width:100%"></textarea><button id="copy" hidden>Sao chép chữ</button><button id="cccd" style="width:100%">Ghép 2 trang cuối thành CCCD trên A4</button><button id="keepdoc">Lưu vào kho</button></div>
 <h3>Kho tài liệu</h3><input id="q" type="search" placeholder="Tìm theo tên" aria-label="Tìm tài liệu" style="font:inherit;width:100%;padding:10px"><div id="lib"></div>
 </section>
@@ -117,7 +117,7 @@ c.onpointermove=e=>{if(drag>=0){pts[drag]=pos(e);draw()}};
 c.onpointerup=c.onpointercancel=()=>drag=-1;
 function warp(){
  const [a,b,d,e]=pts,len=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
- const W=Math.max(50,Math.max(len(a,b),len(e,d))|0),H=Math.max(50,Math.max(len(a,e),len(b,d))|0);
+ let W=Math.max(50,Math.max(len(a,b),len(e,d))|0),H=Math.max(50,Math.max(len(a,e),len(b,d))|0);const long=Math.max(W,H),q=long/Math.min(W,H);if(q>1.3&&q<1.53){if(H>W)W=Math.round(H/1.4142);else H=Math.round(W/1.4142)}
  const dx1=b[0]-d[0],dx2=e[0]-d[0],dx3=a[0]-b[0]+d[0]-e[0],dy1=b[1]-d[1],dy2=e[1]-d[1],dy3=a[1]-b[1]+d[1]-e[1];
  const den=dx1*dy2-dx2*dy1||1,g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den;
  const S=src.getContext('2d').getImageData(0,0,src.width,src.height).data,o=mk(W,H),og=o.getContext('2d'),I=og.createImageData(W,H),D=I.data;
@@ -146,7 +146,8 @@ $('#full').onclick=()=>{pts=all();draw()};
 $('#cancel').onclick=()=>{redo=null;next()};
 const fname=()=>($('#name').value.replace(/[\\/:*?"<>|]/g,'-').replace(/\.pdf$/i,'').trim()||'tai-lieu-quet')+'.pdf';
 let redo=null;
-function addPage(){const o=warp(),n={url:o.toDataURL('image/jpeg',.85),w:o.width,h:o.height,orig:src.toDataURL('image/jpeg',.8)};if(redo===null)pages.push(n);else pages[redo]=n;redo=null;keep()}
+function turn(c,d=1){const t=mk(c.height,c.width),g=t.getContext('2d');g.translate(t.width/2,t.height/2);g.rotate(d*Math.PI/2);g.drawImage(c,-c.width/2,-c.height/2);return t}
+function addPage(){let o=warp();if($('#upright').checked&&o.width>o.height)o=turn(o);const n={url:o.toDataURL('image/jpeg',.85),w:o.width,h:o.height,orig:src.toDataURL('image/jpeg',.8)};if(redo===null)pages.push(n);else pages[redo]=n;redo=null;keep()}
 $('#ok').onclick=()=>{addPage();next()};
 let sure=false;
 document.addEventListener('click',e=>{const b=e.target.closest('#clear');if(!b){sure=false;$('#clear').textContent='Xóa tất cả';return}
@@ -180,7 +181,7 @@ function render(){
  pages.forEach((p,i)=>{const d=document.createElement('div');d.className='pg';const im=new Image();im.src=p.url;im.alt='Trang '+(i+1);d.append(im);
   const btn=(t,l,f)=>{const b=document.createElement('button');b.textContent=t;b.ariaLabel=l;b.onclick=()=>{f();render()};d.append(b,' ')};
   if(i)btn('←','Chuyển lên trước',()=>pages.splice(i-1,2,pages[i],pages[i-1]));
-  if(p.orig)btn('Cắt lại','Chỉnh lại 4 góc',()=>recrop(i));btn('Sửa','Ký, ghi chú, đóng dấu',()=>openMark(i));btn('Xóa','Xóa trang',()=>pages.splice(i,1));$('#pages').append(d)})
+  if(p.orig)btn('Cắt lại','Chỉnh lại 4 góc',()=>recrop(i));btn('Xoay','Xoay 90 độ',async()=>{p.url=turn(await load(p.url)).toDataURL('image/jpeg',.9);[p.w,p.h]=[p.h,p.w];render()});btn('Sửa','Ký, ghi chú, đóng dấu',()=>openMark(i));btn('Xóa','Xóa trang',()=>pages.splice(i,1));$('#pages').append(d)})
 }
 const PRE={s:[1100,.55],m:[1600,.75],l:[2000,.9]};
 async function shrink(p){const [max,q]=PRE[$('#size').value],im=new Image();im.src=p.url;await im.decode();
@@ -224,7 +225,7 @@ $('#mcancel').onclick=closeMark;
 $('#mok').onclick=()=>{mi.url=m.toDataURL('image/jpeg',.9);closeMark();render()};
 $('#cccd').onclick=async()=>{if(pages.length<2){$('#msg').textContent='Cần quét mặt trước và mặt sau (2 trang).';return}
  const two=pages.slice(-2),ims=await Promise.all(two.map(p=>load(p.url))),a=mk(1240,1754),g=a.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);
- ims.forEach((im,i)=>{const w=505,hh=318;g.drawImage(im,(1240-w)/2,330+i*(hh+120),w,hh)});
+ ims.forEach((im,i)=>{if(im.height>im.width)im=turn(im,-1);const w=505,hh=318;g.drawImage(im,(1240-w)/2,330+i*(hh+120),w,hh)});
  pages.splice(-2,2,{url:a.toDataURL('image/jpeg',.92),w:1240,h:1754});render()};
 let worker;
 $('#ocr').onclick=async()=>{const b=$('#ocr');b.disabled=true;b.textContent='Đang đọc chữ… lần đầu hơi lâu';
